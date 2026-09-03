@@ -1,0 +1,8 @@
+file_format: "1"
+id: sixteenribs
+name: 16ribs
+type: shield
+url: https://github.com/brycecampbell/16ribs
+requires: [pro_micro]
+features:
+  - keys

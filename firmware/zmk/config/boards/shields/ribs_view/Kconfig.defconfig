@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Bryce Campbell
+# SPDX-License-Identifier: MIT
+# Display plumbing mirrors the stock nice_view shield; only the widget
+# is ours.
+
+if SHIELD_RIBS_VIEW
+
+config LS0XX_VCOM_THREAD_PRIO
+    default 11
+
+config LV_Z_VDB_SIZE
+    default 100
+
+config LV_DPI_DEF
+    default 161
+
+config LV_Z_BITS_PER_PIXEL
+    default 1
+
+choice LV_COLOR_DEPTH
+    default LV_COLOR_DEPTH_1
+endchoice
+
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+config LV_Z_MEM_POOL_SIZE
+    default 8192
+
+config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    imply RIBS_VIEW_WIDGET
+
+config RIBS_VIEW_WIDGET
+    bool "16ribs status widget - ribcage, EKG, battery, BLE, layer"
+    select LV_USE_CANVAS
+    select LV_USE_IMAGE
+    select LV_FONT_UNSCII_8
+    select LV_FONT_MONTSERRAT_14
+
+config RIBS_VIEW_INVERTED
+    bool "Dark mode (light art on dark background)"
+    default y
+
+endif # SHIELD_RIBS_VIEW

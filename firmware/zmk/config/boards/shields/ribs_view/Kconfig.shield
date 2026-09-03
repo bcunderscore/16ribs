@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Bryce Campbell
+# SPDX-License-Identifier: MIT
+
+config SHIELD_RIBS_VIEW
+    def_bool $(shields_list_contains,ribs_view)

@@ -1,0 +1,6 @@
+if SHIELD_SIXTEENRIBS
+
+config ZMK_KEYBOARD_NAME
+	default "16ribs"
+
+endif

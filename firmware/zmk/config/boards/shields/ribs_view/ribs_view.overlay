@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) 2026 Bryce Campbell
+ * SPDX-License-Identifier: MIT
+ * Same Sharp LS0XX node as the stock nice_view shield - the hardware is
+ * a stock nice!view on the stock adapter; only the screen contents
+ * differ.
+ */
+
+&nice_view_spi {
+    status = "okay";
+    nice_view: ls0xx@0 {
+        compatible = "sharp,ls0xx";
+        spi-max-frequency = <1000000>;
+        reg = <0>;
+        width = <160>;
+        height = <68>;
+        serial-vcom-inversion;
+        serial-vcom-interval = <33>;
+    };
+};
+
+/ {
+    chosen {
+        zephyr,display = &nice_view;
+    };
+};

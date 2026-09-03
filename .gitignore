@@ -1,0 +1,15 @@
+# macOS / editor litter
+.DS_Store
+.history/
+
+# KiCad local state
+*.lck
+pcb/16ribs.kicad_prl
+
+# local working outputs, not part of the release
+fab/
+case/previews/
+case/16ribs-assembly.FCStd
+case/16ribs-board*
+*.FCBak
+*.3mf

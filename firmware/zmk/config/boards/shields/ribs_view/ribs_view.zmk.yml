@@ -1,0 +1,9 @@
+file_format: "1"
+id: ribs_view
+name: 16ribs view
+type: shield
+description: nice!view display with the 16ribs status screen
+requires:
+  - nice_view_adapter
+features:
+  - display

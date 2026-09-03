@@ -1,0 +1,10 @@
+(version 1)
+
+# The Alps SKRTLAE010 side-push reset footprint (official KiCad library)
+# places its own copper pads 0.10-0.15mm from its own unplated locating-
+# post holes - inherent to the part, built by fabs constantly. Relax the
+# hole-clearance constraint for pairs of items INSIDE that footprint only;
+# everything else on the board keeps the 0.25mm board rule.
+(rule "RSW1 footprint-internal post clearance"
+	(condition "A.memberOfFootprint('RSW1') && B.memberOfFootprint('RSW1')")
+	(constraint hole_clearance (min 0.05mm)))

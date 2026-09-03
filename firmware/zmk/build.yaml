@@ -1,0 +1,9 @@
+# ZMK GitHub-Actions build matrix: wireless nano + nice!view.
+# Our board wires the display to the pro-micro-standard SPI pins
+# (CS P0.06, MOSI P0.17, SCK P0.20), which is exactly what the stock
+# nice_view_adapter shield defines - so it stacks straight on.
+# Board name uses the hardware-model-v2 scheme (ZMK main renamed
+# nice_nano_v2 -> nice_nano@2.0.0//zmk).
+include:
+  - board: nice_nano@2.0.0//zmk
+    shield: sixteenribs nice_view_adapter ribs_view
