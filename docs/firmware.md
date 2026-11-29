@@ -18,17 +18,19 @@ To get the layer cycle, Vial needs a one time setup.
 2. Set tap to `KP_0`, hold to `MO(1)` and double tap to `USER00`.
 3. Put `TD(0)` on the bottom left key of layer 0.
 
-If a new flash doesn't change the keymap, go to Security and Reset Keymap.
-Vial keeps its own copy.
+Flashing a new release resets the Vial keymap, tap dance included. Save it
+first with File, Save current layout, and load it again after.
 
 ## Wireless
 
 Open [zmk.studio](https://zmk.studio) over USB. The layer cycle works as is.
 
+Studio keeps its own copy of the keymap, so a new flash won't change it.
+To clear it, use Restore Stock Settings in the Studio header.
+
 The top row and the first key of row 2 on SYS pick Bluetooth profiles 1
 to 5. Row 2 right clears the profile. Pick an empty one and pair from your
-computer. If it keeps reconnecting, forget the board on your computer,
-clear the profile and pair again.
+computer.
 
 ## Source
 
