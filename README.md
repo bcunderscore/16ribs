@@ -20,7 +20,7 @@ switch and reset button.
 
 ## Make one
 
-1. [Order](docs/order.md) the board, parts and case
+1. [Order](docs/order.md) the PCB and parts, and print the case
 2. [Build](docs/build.md) it
 3. [Flash and remap](docs/firmware.md)
 
