@@ -1,134 +1,111 @@
-# Build guide
+# Build
 
-## Order
+Solder the PCB for your build, then close it up in the case.
 
-**PCB**: upload `production/16ribs-v1-gerbers.zip` to your fab. 1.6mm,
-2 layers; black soldermask + ENIG is the intended look under the clear
-cover. For JLCPCB assembly of the small parts (reset switch, power
-switch, battery connector, hotswap sockets), use the BOM and CPL files
-alongside it.
+1. [PCB](#1-pcb), [wired](#wired) or [wireless](#wireless)
+2. [Case](#2-case)
 
-### v1 vs v0.5
+## 1. PCB
 
-The files in `production/` are v1. The photographed builds are v0.5 -
-fully working (both are typing daily), with three rough edges v1 fixes.
-If you have a v0.5 board, know them:
+### Wired
 
-- **v0.5 controller holes are undersized** (0.762mm finished). Square
-  headers and machine-socket tails (0.8mm) don't fit; the controller
-  goes in by force, permanently. v1 has 1.0mm holes, and drops the five
-  unused bottom-middle holes.
-- **v0.5 battery polarity is the opposite of common battery stock** -
-  + on the west pin. v1 puts + on the east (controller-side) pin and
-  marks both pins on the silk. The battery check below is not optional
-  on either revision.
-- v0.5 has no polarity, ON or RESET markings; v1 does. On both, the
-  power switch only cuts battery power - a wired build's off switch is
-  the USB cable.
+#### Diodes and sockets
 
-**Print**: everything in `case/` - top frame, bottom shell, switch
-plate, and the two button caps. The STLs are already in print
-orientation, just slice them. 0.4 nozzle at 0.08mm layers looks great
-for the shells; a 0.2 nozzle makes the little caps crisper. The plate
-can be laser-cut from 1.5mm FR4 instead (`16ribs-plate.dxf`).
+Diodes go on the front with the stripe toward the square pad. Sockets go on
+the back, if JLC didn't place them. Solder the power switch and battery
+connector too, if JLC didn't. They do nothing on a wired build, but the case
+expects the switch.
 
-**Cut**: the cover from 1.6mm clear acrylic (`16ribs-cover.dxf`, 1:1 mm).
-There's also a `16ribs-cover.stl` - not for the final cover (a printed one
-is opaque, hiding the whole point), but handy as a cheap test-fit before
-ordering acrylic.
+![Through hole diodes with the stripe toward the square pad](../images/diodes.jpg)
 
-### Parts
+#### Controller and display header
 
-| Qty | Part |
-|-----|------|
-| 1 | Pro Micro RP2040 (wired) or nice!nano v2 (wireless) |
-| 16 | MX-style switches + 1u keycaps |
-| 16 | 1N4148 diodes, DO-35 glass |
-| 16 | Kailh MX hotswap sockets (or solder switches directly) |
-| 1 | nice!view + 1x5 female header (wireless; works wired too) |
-| 1 | 301230 LiPo, JST-PH plug (wireless only) |
-| 8 | M2 heat-set inserts (OD3.2 x L4) |
-| 16 | M2 x 5 button head screws |
-| 4 | M2 male-female standoffs, 10mm body |
-| 4 | Rubber feet, 6mm stick-on |
+The Pro Micro RP2040 fills every hole in the footprint. Then solder the
+1x5 header for the nice!view.
 
-The diode footprints also take SOD-123 (e.g. 1N4148W, LCSC C81598), so
-the fab can place them if you add a D1-D16 line to the JLC BOM. They
-still show through the cover; the glass ones just look better.
+<!-- TODO(Bryce): which side faces up, and pins or sockets -->
 
-## Solder
+Never plug a battery into a wired build. The Pro Micro puts 5V on the
+battery connector and will damage the battery.
 
-![board, front](../images/renders/16ribs-board-front.png)
-![board, back](../images/renders/16ribs-board-back.png)
+![Pro Micro RP2040 filling every hole, display header beside it](../images/controller-wired.jpg)
 
-Order matters less than you'd think, but this sequence is comfortable:
+#### Flash and test
 
-1. **Diodes** - they're the artwork, so take your time. Cathode band
-   (the black stripe on the glass) toward the square pad. The two rib
-   fields mirror each other, so the stripes mirror too - that's correct.
-2. **Hotswap sockets** on the back, if using them. Switches insert
-   rotated 180 in the hotswap orientation.
-3. **Controller** - on v0.5 the holes are tight and headers must be
-   persuaded in (see v1 vs v0.5). The footprint has 13 rows of holes per
-   column and the controller sits ONE ROW DOWN from the top - USB-end
-   pins in the second row. The top two corner holes stay empty (on v0.5,
-   the five bottom-middle holes too). A top-aligned nice!nano shorts GND
-   onto BATT+. The nice!nano's own two small B+/B- holes also stay
-   empty. For a wireless build, leave clearance under the controller
-   for the battery (about 4mm) and trim the pin tails flush.
-4. **Display header** at J1 (standard female header, fits fine), tall
-   enough that the display clears the controller stack.
-5. **Battery connector, power switch, reset switch** - skip all three
-   on a wired build if the fab didn't place them. Never fit a battery
-   on a wired build: the RP2040 puts 5V on the pad the nice!nano uses
-   for B+.
+Double tap reset and drag `16ribs-wired.uf2` onto the `RPI-RP2` drive.
+Test every key before you close it up.
 
-## Before the battery touches the board
+If macOS refuses the copy, run `picotool load 16ribs-wired.uf2` and then
+`picotool reboot`.
 
-![reset and power controls on the east wall](../images/renders/16ribs-controls.png)
+Then move on to the [case](#2-case).
 
-JST battery polarity is not standardized and reversed packs kill
-nice!nanos. Every new battery, no exceptions:
+### Wireless
 
-1. Continuity check: one JST pin beeps to ground (USB shell), the
-   other is +. On v1 that is the west pin to ground and + east
-   (controller side, marked `+` on the silk). On v0.5 it is reversed:
-   east to ground, + west (key-grid side).
-2. Meter the battery plug: ~3.7-4.2V, note which contact is +.
-3. Hold the plug against the socket in its insertion orientation: + must
-   land on the board's + pin. If it doesn't, STOP - the crimps can be
-   released with a pin through the housing windows and swapped.
+#### Diodes and sockets
 
-Then: power switch OFF, plug in, switch ON (toward the front of the
-board). The switch must be ON for the battery to charge over USB.
+Diodes go on the front with the stripe toward the square pad. Sockets go on
+the back, if JLC didn't place them. Solder the power switch and battery
+connector too, if JLC didn't.
 
-## Flash
+![Through hole diodes with the stripe toward the square pad](../images/diodes.jpg)
 
-See [firmware.md](firmware.md). Short version: double-tap the side
-reset button, a USB drive appears (RPI-RP2 wired / NICENANO wireless),
-copy the matching .uf2 across. After the first flash, the SYS layer has
-a bootloader key and the button retires.
+#### Controller and display header
 
-## Case assembly
+The nice!nano is one pin shorter than the footprint. Seat it one row down
+and leave the two top corner holes empty, along with its small B+ and B-
+holes. Leave about 4 mm under it for the battery and cut the pin tails
+flush. Then solder the 1x5 header for the nice!view.
 
-![exploded view: cover, top frame, plate and switches, PCB, bottom shell](../images/renders/16ribs-exploded.png)
+<!-- TODO(Bryce): which side faces up, and pins or sockets -->
 
-1. Heat-set the 8 inserts into the top frame: 4 in the ring corners
-   (from below), 4 above the plate-ear pockets.
-2. Clip the switches into the plate, then press the plate+switches into
-   the hotswap sockets on the PCB.
-3. Screw the 4 standoffs to the PCB's panel holes, studs down, M2x5
-   from below - before the module enters the case.
-4. Drop the module into the top frame; the plate ears ride the wall
-   channels. 4x M2x5 up through the ears into the bezel inserts.
-5. Battery (wireless): lead through to the JST, pouch under the
-   controller, nothing sharp facing it.
-6. Fit the printed caps: reset cap into its round hole (flange inward),
-   power cap sleeved over the switch knob with its wing in the wall
-   channel. They're captive once the bottom goes on.
-7. Bottom shell: tongue into groove, 4x M2x5 up through the counterbores
-   into the ring inserts.
-8. Acrylic on the standoff studs, 4x M2x5. Feet in their recesses.
+![nice!nano seated one row down with a gap underneath for the battery](../images/controller-wireless.jpg)
 
-One screw size everywhere: 16x M2x5 button head. For a wired build
-without the cover, swap the standoffs for M2x5 screws.
+#### Flash and test
+
+Double tap reset and drag `16ribs-wireless.uf2` onto the `NICENANO` drive.
+Test every key before you close it up.
+
+If the copy ends with an I/O error, ignore it. The flash still worked.
+
+#### Battery
+
+Check the battery plug with a meter before you connect it. JST polarity
+isn't standard and a reversed battery kills the nice!nano. Plus on the
+board is the pin closest to the controller.
+
+Set the power switch to off, plug in the battery, then switch it on. On is
+toward the front of the board. It has to be on to charge over USB.
+
+![The battery plug next to J2 before it goes in](../images/battery.jpg)
+
+Then move on to the [case](#2-case).
+
+## 2. Case
+
+![Exploded view of the case, window down to bottom shell](../images/exploded.jpg)
+
+1. Melt the 8 inserts into the top frame with your iron.
+
+   ![Top frame from below with the 8 insert spots marked](../images/inserts.jpg)
+
+2. Clip the MX switches into the plate and press it onto the sockets.
+3. Screw the 4 standoffs to the board from below.
+4. Drop the board into the top frame with the plate ears in the wall
+   channels, and screw up through the ears.
+
+   ![Board seated in the top frame with the plate ear screws marked](../images/plate-ears.jpg)
+
+5. Fit the reset cap with its flange inward.
+6. Fit the power cap with its wing in the wall channel.
+
+   ![Inside the top frame with the reset and power caps fitted](../images/caps.jpg)
+
+7. Wireless only. Tuck the battery under the controller, away from anything
+   sharp.
+8. Put the bottom on and screw up through it.
+9. Screw the window onto the standoffs and stick on the feet.
+
+---
+
+Next, set up your keymap in the [firmware guide](firmware.md).
