@@ -31,7 +31,7 @@ goes. The switch has to be on to charge over USB.
 
 ### 4. Controller
 
-<!-- TODO(Bryce): which side faces up -->
+Both controllers go chip side up, with the USB port at the board edge.
 
 #### Wired
 
@@ -46,8 +46,9 @@ and leave the two top corner holes empty, along with its small B+ and B-
 holes.
 
 Solder the headers to the nice!nano first. Set it on the board over the
-battery and tack one pin on each side, so the battery sets the height.
-Then solder the rest and cut the pin tails flush.
+battery and tack one pin on each side, so the battery sets the height. Be
+careful with the iron near the battery. Slide the battery out, solder the
+rest, cut the pin tails flush and slide it back in.
 
 On hotswap headers like the
 [EZ-Solder Machine Sockets and Headers](https://typeractive.xyz/products/ez-machine-sockets-and-headers),
@@ -70,8 +71,9 @@ them and solder the switches straight to the board if you prefer.
 
 #### Wired
 
-Double tap reset and drag `16ribs-wired.uf2` onto the `RPI-RP2` drive. If
-macOS refuses the copy, run `picotool load 16ribs-wired.uf2` and then
+The first time, hold BOOT on the Pro Micro while you plug it in. After
+that, double tap reset. Drag `16ribs-wired.uf2` onto the `RPI-RP2` drive.
+If macOS refuses the copy, run `picotool load 16ribs-wired.uf2` and then
 `picotool reboot`.
 
 #### Wireless

@@ -25,12 +25,12 @@ adds edge rails. Tick the option to remove them, or snap them off yourself.
 
 | Qty | Part | Notes |
 |-----|------|-------|
-| 1 | Pro Micro RP2040 or nice!nano v2 | the headers it comes with work |
+| 1 | Pro Micro RP2040 or [nice!nano v2](https://typeractive.xyz/products/nice-nano) | the headers it comes with work |
 | 1 | [EZ-Solder Machine Sockets and Headers](https://typeractive.xyz/products/ez-machine-sockets-and-headers) | optional. Only worth it on a nice!nano with a battery, since it leaves room underneath |
-| 1 | nice!view and a 1x5 female header | optional, recommended for the custom UI |
+| 1 | [nice!view](https://typeractive.xyz/products/nice-view) and a 1x5 female header | optional, recommended for the custom UI |
 | 16 | 1N4148 diodes | through hole or SOD-123. Through hole looks best under the window |
 | 16 | MX switches and keycaps | |
-| 1 | 301230 LiPo with a JST PH plug | wireless only |
+| 1 | [301230 LiPo](https://typeractive.xyz/products/lithium-battery-110mah?variant=46118748291303) with a JST PH plug | wireless only. The black short lead version fits best |
 | 16 | Kailh MX hotswap sockets | optional. JLC can place |
 | 1 | SKRTLAE010 reset button | JLC can place |
 | 1 | MSK12C02 power switch | JLC can place |
@@ -38,8 +38,6 @@ adds edge rails. Tick the option to remove them, or snap them off yourself.
 
 JLC often runs out of the sockets and the battery connector. If so, untick
 them and solder them yourself.
-
-<!-- TODO(Bryce): store links for the nice!view, the 301230 LiPo and the inserts -->
 
 Every reference is in `16ribs-v1-bom.csv`.
 
@@ -51,8 +49,6 @@ Print these from `16ribs-case.zip`.
 - Bottom shell
 - Switch plate
 - Reset and power caps
-
-<!-- TODO(Bryce): print material and supports -->
 
 Cut the window from 1.6 mm clear acrylic using `16ribs-cover.dxf` in the same zip.
 
