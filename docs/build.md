@@ -6,9 +6,9 @@ Solder the [PCB](#pcb) first, then put it in the [case](#case).
 
 ### 1. Diodes
 
-Diodes go on the front with the stripe toward the square pad.
+Diodes go on the front with the cathode (black band) toward the square pad.
 
-![Through hole diodes with the stripe toward the square pad](../images/diodes.jpg)
+![Through hole diodes with the cathode band toward the square pad](../images/diodes.jpg)
 
 ### 2. Power switch, reset button and battery connector
 
@@ -21,8 +21,7 @@ Never plug a battery into a wired build. The Pro Micro puts 5V on the
 battery connector and will damage the battery.
 
 Check the plug with a meter first. JST polarity isn't standard and a
-reversed battery kills the nice!nano. Plus is the pin closest to the
-controller.
+reversed battery kills the nice!nano.
 
 Switch the power off, plug in the battery and lay it where the nice!nano
 goes. The switch has to be on to charge over USB.
