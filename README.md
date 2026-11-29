@@ -1,12 +1,13 @@
 # 16ribs
 
-A 16 key macropad inspired by TMRZ-1's
-[36ribs](https://github.com/TMRZ-1/36ribs). MX hotswap sockets and a 3D
-printed case with a clear window.
+I was inspired by TMRZ-1's first design, the
+[36ribs](https://github.com/TMRZ-1/36ribs). So behold, the 16ribs. A 16 key
+macropad companion.
 
-Wired on a Pro Micro RP2040 or wireless on a nice!nano. Both can drive a
-nice!view showing the ribcage art, your active layer and an EKG that beats
-as you type. The power switch and reset button are on the side.
+It uses a Pro Micro RP2040 for wired or a nice!nano for wireless. Both can
+drive a nice!view with a custom UI showing the ribcage artwork, the active
+layer and an EKG that beats when you type. It also has an external power
+switch and reset button.
 
 ![16ribs, a 4x4 macropad in a black case with a clear window over the display](images/hero.jpg)
 
