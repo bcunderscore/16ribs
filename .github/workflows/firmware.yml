@@ -15,16 +15,43 @@ permissions:
   contents: read
 
 jobs:
-  # ZMK ships the build machinery; we only supply the matrix and config.
-  # Paths are passed explicitly because ours are not at the repo root.
+  # ZMK's reusable workflow needs the config folder at the repo root, and
+  # ours is firmware/zmk/config, so we run the same steps ourselves.
+  # The ZMK version comes from firmware/zmk/config/west.yml. The board,
+  # shields and snippet match firmware/zmk/build.yaml, so keep them in step.
   wireless:
-    # Pinned to a commit so a change upstream can't run here unseen.
-    # main as of 2026-11-29. Bump by hand when updating ZMK.
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@08a86e6690e06399334f8f52eca558ff12a09fbd
-    with:
-      build_matrix_path: firmware/zmk/build.yaml
-      config_path: firmware/zmk/config
-      archive_name: 16ribs-wireless
+    runs-on: ubuntu-latest
+    # stable as of 2026-11-29, the same image as the local builds
+    container: zmkfirmware/zmk-build-arm@sha256:edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5
+    steps:
+      - name: Check out 16ribs
+        uses: actions/checkout@v4
+        with:
+          path: 16ribs
+
+      - name: Set up the west workspace
+        run: |
+          set -e
+          mkdir -p ws
+          cp -R 16ribs/firmware/zmk/config ws/config
+          cd ws
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+
+      - name: Build
+        working-directory: ws
+        run: |
+          west build -s zmk/app -d build -b "nice_nano@2.0.0//zmk" \
+            -S studio-rpc-usb-uart -- \
+            -DZMK_CONFIG="${GITHUB_WORKSPACE}/ws/config" \
+            -DSHIELD="sixteenribs nice_view_adapter ribs_view"
+          cp build/zephyr/zmk.uf2 "${GITHUB_WORKSPACE}/16ribs-wireless.uf2"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 16ribs-wireless
+          path: 16ribs-wireless.uf2
 
   # QMK has no equivalent reusable workflow, and Vial is a fork, so we
   # assemble it: QMK's own CLI image, a vial-qmk checkout, our keyboard
