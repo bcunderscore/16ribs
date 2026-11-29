@@ -7,3 +7,7 @@
 include:
   - board: nice_nano@2.0.0//zmk
     shield: sixteenribs nice_view_adapter ribs_view
+    # CONFIG_ZMK_STUDIO=y alone is not enough - Studio also needs its
+    # RPC transport built in, or the board flashes fine and then will
+    # not connect at zmk.studio.
+    snippet: studio-rpc-usb-uart

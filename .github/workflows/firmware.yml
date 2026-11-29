@@ -1,0 +1,134 @@
+name: firmware
+
+# Builds both firmwares on every push, and on a v* tag attaches them to
+# the matching release - which is what the download links in
+# docs/firmware.md point at.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Read only by default. The release job asks for write on its own.
+permissions:
+  contents: read
+
+jobs:
+  # ZMK ships the build machinery; we only supply the matrix and config.
+  # Paths are passed explicitly because ours are not at the repo root.
+  wireless:
+    # Pinned to a commit so a change upstream can't run here unseen.
+    # main as of 2026-11-29. Bump by hand when updating ZMK.
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@08a86e6690e06399334f8f52eca558ff12a09fbd
+    with:
+      build_matrix_path: firmware/zmk/build.yaml
+      config_path: firmware/zmk/config
+      archive_name: 16ribs-wireless
+
+  # QMK has no equivalent reusable workflow, and Vial is a fork, so we
+  # assemble it: QMK's own CLI image, a vial-qmk checkout, our keyboard
+  # dropped into its keyboards/ tree.
+  wired:
+    runs-on: ubuntu-latest
+    # latest as of 2026-11-29
+    container: qmkfm/qmk_cli@sha256:b7d7fa8fb4432b569931de5ad59098cb788f440ed61a62c5126746b71aee0f4a
+    steps:
+      - name: Trust the workspace
+        run: git config --global --add safe.directory '*'
+
+      - name: Check out 16ribs
+        uses: actions/checkout@v4
+        with:
+          path: 16ribs
+
+      - name: Check out vial-qmk
+        uses: actions/checkout@v4
+        with:
+          repository: vial-kb/vial-qmk
+          # vial branch as of 2026-11-29
+          ref: dd43959ae5c08d8a28d38a1acf7b04e86b14a344
+          submodules: recursive
+          path: vial-qmk
+
+      - name: Drop the keyboard into the tree
+        run: cp -r 16ribs/firmware/qmk vial-qmk/keyboards/16ribs
+
+      - name: Build
+        working-directory: vial-qmk
+        run: make 16ribs:vial
+
+      - name: Collect the uf2
+        run: |
+          set -e
+          find vial-qmk -maxdepth 2 -name '*.uf2' -print
+          cp "$(find vial-qmk -maxdepth 2 -name '*_vial.uf2' | head -1)" 16ribs-wired.uf2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 16ribs-wired
+          path: 16ribs-wired.uf2
+
+  # Tag pushes only (v1.0.0, v1.0.1, ...). Publishes everything someone
+  # needs to make one: both firmwares, the board files, the case files.
+  # Tags are immutable by convention - to change a published release, cut
+  # the next patch tag rather than moving this one.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [wireless, wired]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble the release
+        run: |
+          set -e
+          mkdir -p dist
+          find artifacts -type f -name '*.uf2' -print
+
+          # firmware, named the way docs/firmware.md promises
+          cp "$(find artifacts -name '16ribs-wired.uf2' | head -1)" dist/16ribs-wired.uf2
+          cp "$(find artifacts -name '*.uf2' -not -name '16ribs-wired.uf2' | head -1)" dist/16ribs-wireless.uf2
+
+          # board files, so ordering needs no clone
+          cp production/* dist/
+
+          # case files - STLs are print-oriented, DXFs are 1:1 mm
+          (cd case && zip -q -r ../dist/16ribs-case.zip .)
+
+          (cd dist && sha256sum * > SHA256SUMS)
+          ls -la dist
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          NOTES=$(cat <<'EOF'
+          **Firmware** - `16ribs-wired.uf2` (Pro Micro RP2040) and
+          `16ribs-wireless.uf2` (nice!nano v2). Double-tap reset, copy the
+          file onto the drive that appears. No toolchain needed - see the
+          [firmware guide](docs/firmware.md).
+
+          **Board** - gerbers plus JLCPCB assembly files. See the
+          [ordering guide](docs/order.md).
+
+          **Case** - print-oriented STLs and 1:1 DXFs.
+
+          `SHA256SUMS` covers every file above.
+          EOF
+          )
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "$NOTES" \
+            dist/* \
+          || gh release upload "${GITHUB_REF_NAME}" \
+            --repo "${GITHUB_REPOSITORY}" --clobber \
+            dist/*
