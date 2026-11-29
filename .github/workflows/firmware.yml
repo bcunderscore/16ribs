@@ -25,7 +25,7 @@ jobs:
     container: zmkfirmware/zmk-build-arm@sha256:edb1c953438c6f720ddb79c3762f3972013b7fbbaf4fff3592fc869983e7afc5
     steps:
       - name: Check out 16ribs
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: 16ribs
 
@@ -48,7 +48,7 @@ jobs:
             -DSHIELD="sixteenribs nice_view_adapter ribs_view"
           cp build/zephyr/zmk.uf2 "${GITHUB_WORKSPACE}/16ribs-wireless.uf2"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: 16ribs-wireless
           path: 16ribs-wireless.uf2
@@ -65,12 +65,12 @@ jobs:
         run: git config --global --add safe.directory '*'
 
       - name: Check out 16ribs
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: 16ribs
 
       - name: Check out vial-qmk
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: vial-kb/vial-qmk
           # vial branch as of 2026-11-29
@@ -91,7 +91,7 @@ jobs:
           find vial-qmk -maxdepth 2 -name '*.uf2' -print
           cp "$(find vial-qmk -maxdepth 2 -name '*_vial.uf2' | head -1)" 16ribs-wired.uf2
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: 16ribs-wired
           path: 16ribs-wired.uf2
@@ -107,9 +107,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
@@ -137,20 +137,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          # Links in release notes don't resolve relative to the repo, so
+          # @DOCS@ becomes the docs folder at this tag.
           NOTES=$(cat <<'EOF'
-          **Firmware** - `16ribs-wired.uf2` (Pro Micro RP2040) and
-          `16ribs-wireless.uf2` (nice!nano v2). Double-tap reset, copy the
-          file onto the drive that appears. No toolchain needed - see the
-          [firmware guide](docs/firmware.md).
+          **Firmware.** `16ribs-wired.uf2` is for the Pro Micro RP2040 and
+          `16ribs-wireless.uf2` is for the nice!nano v2. Double tap reset and
+          copy the file onto the drive that appears. See the
+          [firmware guide](@DOCS@/firmware.md).
 
-          **Board** - gerbers plus JLCPCB assembly files. See the
-          [ordering guide](docs/order.md).
+          **Board.** Gerbers plus the JLCPCB assembly files. See the
+          [order guide](@DOCS@/order.md).
 
-          **Case** - print-oriented STLs and 1:1 DXFs.
+          **Case.** STLs ready to print and 1:1 DXFs.
 
           `SHA256SUMS` covers every file above.
           EOF
           )
+          NOTES="${NOTES//@DOCS@/${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs}"
           gh release create "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
             --title "${GITHUB_REF_NAME}" \
